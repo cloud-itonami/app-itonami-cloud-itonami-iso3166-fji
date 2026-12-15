@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-fji
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.fjimarketentrycompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-fji")
+  (:iri-base "https://itonami.cloud/ns/fji-market-entry-compliance#")
+
+  (class :fji-market-entry-compliance/ProcurementRegulation
+    (:extends [:kotoba/Resource])
+    (:implements [:fji-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :fji-market-entry-compliance/entityId)
+    (:required [:fji-market-entry-compliance/entityId :fji-market-entry-compliance/regulationNumber :fji-market-entry-compliance/chapterTitle :fji-market-entry-compliance/valueThresholdFjd :fji-market-entry-compliance/isThresholdRule :fji-market-entry-compliance/effectiveDate])
+    (:invariant "Any procurement value at or below FJD 50,000 must follow the simplified procurement method; any value above FJD 50,000 must follow the full")
+    (:meaning "Domain invariant enforcing the FJD 50,000/50,001 value threshold from Procurement Regulations 2010 reg 29/reg 30."))
+
+  (class :fji-market-entry-compliance/BusinessRegistration
+    (:extends [:kotoba/Resource])
+    (:implements [:fji-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :fji-market-entry-compliance/entityId)
+    (:required [:fji-market-entry-compliance/entityId :fji-market-entry-compliance/companyName :fji-market-entry-compliance/registrationNumber :fji-market-entry-compliance/registrationDate :fji-market-entry-compliance/status :fji-market-entry-compliance/incorporationType])
+    (:invariant "A TaxpayerIdentification record cannot exist without a corresponding active BusinessRegistration record; TIN issuance is contingent on compl")
+    (:meaning "Domain invariant ensuring business registration precedes TIN issuance."))
+
+  (class :fji-market-entry-compliance/TaxpayerIdentification
+    (:extends [:kotoba/Resource])
+    (:implements [:fji-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :fji-market-entry-compliance/entityId)
+    (:required [:fji-market-entry-compliance/entityId :fji-market-entry-compliance/tinNumber :fji-market-entry-compliance/registrationDate :fji-market-entry-compliance/taxpayerType :fji-market-entry-compliance/isActive])
+    (:invariant "The ComplianceGovernorCheck must be computed independently of the ProcurementPhase state machine; no phase transition may bypass or override")
+    (:meaning "Domain invariant enforcing that the Market-Entry Compliance Governor operates independently of the procurement workflow."))
+
+  (class :fji-market-entry-compliance/ProcurementPhase
+    (:extends [:kotoba/Resource])
+    (:implements [:fji-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :fji-market-entry-compliance/entityId)
+    (:required [:fji-market-entry-compliance/entityId :fji-market-entry-compliance/phaseName :fji-market-entry-compliance/sequenceOrder :fji-market-entry-compliance/isMandatory :fji-market-entry-compliance/governorCheckRequired])
+    (:invariant "AuditLedgerEntry records are append-only; once written, no field may be modified or deleted. Immutability is verified via payloadHash crypto")
+    (:meaning "Domain invariant guaranteeing append-only audit ledger integrity."))
+
+  (class :fji-market-entry-compliance/ComplianceGovernorCheck
+    (:extends [:kotoba/Resource])
+    (:implements [:fji-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :fji-market-entry-compliance/entityId)
+    (:required [:fji-market-entry-compliance/entityId :fji-market-entry-compliance/checkTimestamp :fji-market-entry-compliance/passed :fji-market-entry-compliance/findings :fji-market-entry-compliance/regulationsReferenced])
+    (:invariant "If a ProcurementPhase has isMandatory set to true, the workflow cannot advance past that phase until a ComplianceGovernorCheck with passed=t")
+    (:meaning "Domain invariant ensuring mandatory procurement phases cannot be skipped."))
+
+  (class :fji-market-entry-compliance/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:fji-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :fji-market-entry-compliance/entityId)
+    (:required [:fji-market-entry-compliance/entityId :fji-market-entry-compliance/eventTimestamp :fji-market-entry-compliance/eventType :fji-market-entry-compliance/actorId :fji-market-entry-compliance/payloadHash])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An append-only audit record in the DatomicStore-backed ledger capturing state transitions and compliance decisions."))
+
+  (relation :fji-market-entry-compliance/regulationGovernsPhase
+    (:from :fji-market-entry-compliance/ProcurementRegulation)
+    (:to :fji-market-entry-compliance/ProcurementPhase)
+    (:foreign-key :fji-market-entry-compliance/entityId))
+
+  (relation :fji-market-entry-compliance/businessHasTaxpayerId
+    (:from :fji-market-entry-compliance/BusinessRegistration)
+    (:to :fji-market-entry-compliance/TaxpayerIdentification)
+    (:foreign-key :fji-market-entry-compliance/entityId))
+
+  (relation :fji-market-entry-compliance/phaseHasGovernorCheck
+    (:from :fji-market-entry-compliance/ProcurementPhase)
+    (:to :fji-market-entry-compliance/ComplianceGovernorCheck)
+    (:foreign-key :fji-market-entry-compliance/entityId))
+
+  (relation :fji-market-entry-compliance/governorCheckLoggedInLedger
+    (:from :fji-market-entry-compliance/ComplianceGovernorCheck)
+    (:to :fji-market-entry-compliance/AuditLedgerEntry)
+    (:foreign-key :fji-market-entry-compliance/entityId))
+
+  (relation :fji-market-entry-compliance/businessSubjectToRegulation
+    (:from :fji-market-entry-compliance/BusinessRegistration)
+    (:to :fji-market-entry-compliance/ProcurementRegulation)
+    (:foreign-key :fji-market-entry-compliance/entityId))
+
+  (action :fji-market-entry-compliance/register-business-entity
+    (:target :fji-market-entry-compliance/BusinessRegistration)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new business registration record with the Fiji Registrar of Companies under the Companies Act 2015."))
+
+  (action :fji-market-entry-compliance/issue-tin-registration
+    (:target :fji-market-entry-compliance/TaxpayerIdentification)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a new TIN issued by FRCS via TPOS for a registered business or individual."))
+
+  (action :fji-market-entry-compliance/execute-governor-compliance-check
+    (:target :fji-market-entry-compliance/ComplianceGovernorCheck)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Run the Market-Entry Compliance Governor check against Procurement Regulations 2010 thresholds for a procurement phase."))
+
+  (action :fji-market-entry-compliance/advance-procurement-phase
+    (:target :fji-market-entry-compliance/ProcurementPhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transition a procurement workflow to the next phase, validating governor requirements before progression."))
+
+  (action :fji-market-entry-compliance/append-audit-ledger-entry
+    (:target :fji-market-entry-compliance/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record an immutable event in the append-only DatomicStore-backed audit ledger."))
+
+)
