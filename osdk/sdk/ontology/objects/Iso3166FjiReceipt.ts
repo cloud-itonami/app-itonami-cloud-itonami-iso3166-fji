@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { TaxpayerIdentification } from './TaxpayerIdentification.js';
-import type { ProcurementRegulation } from './ProcurementRegulation.js';
+import type { Iso3166FjiSchemeEntry } from './Iso3166FjiSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,33 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace BusinessRegistration {
+export namespace Iso3166FjiReceipt {
   export type PropertyKeys =
-    | 'companyName'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'incorporationType'
-    | 'registrationDate'
-    | 'registrationNumber'
-    | 'status'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly applicableRegulations: ProcurementRegulation.ObjectSet;
-    readonly taxpayerIds: TaxpayerIdentification.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Iso3166FjiSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CompanyName'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly companyName: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,12 +58,6 @@ export namespace BusinessRegistration {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -76,27 +70,39 @@ export namespace BusinessRegistration {
     /**
      *   property status: active
      *
-     *   display name: 'IncorporationType'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly incorporationType: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegistrationDate'
+     *   display name: 'ReceiptId'
      */
-    readonly registrationDate: $PropType['timestamp'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'RegistrationNumber'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly registrationNumber: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'RootCid'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -109,38 +115,44 @@ export namespace BusinessRegistration {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<BusinessRegistration, BusinessRegistration.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Iso3166FjiReceipt, Iso3166FjiReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof BusinessRegistration.Props = keyof BusinessRegistration.Props,
-  > = $Osdk.Instance<BusinessRegistration, OPTIONS, K>;
+    K extends keyof Iso3166FjiReceipt.Props = keyof Iso3166FjiReceipt.Props,
+  > = $Osdk.Instance<Iso3166FjiReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof BusinessRegistration.Props = keyof BusinessRegistration.Props,
+    K extends keyof Iso3166FjiReceipt.Props = keyof Iso3166FjiReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface BusinessRegistration extends $ObjectTypeDefinition {
+export interface Iso3166FjiReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'BusinessRegistration';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Iso3166FjiReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: BusinessRegistration.ObjectSet;
-    props: BusinessRegistration.Props;
-    linksType: BusinessRegistration.Links;
-    strictProps: BusinessRegistration.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'BusinessRegistration';
-    description: 'A company or business entity registered with the Fiji Registrar of Companies under the Companies Act 2015.';
-    displayName: 'Business Registration';
+    objectSet: Iso3166FjiReceipt.ObjectSet;
+    props: Iso3166FjiReceipt.Props;
+    linksType: Iso3166FjiReceipt.Links;
+    strictProps: Iso3166FjiReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Iso3166FjiReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISO3166-FJI.';
+    displayName: 'ISO3166-FJI Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,25 +160,24 @@ export interface BusinessRegistration extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      applicableRegulations: $ObjectMetadata.Link<ProcurementRegulation, true>;
-      taxpayerIds: $ObjectMetadata.Link<TaxpayerIdentification, true>;
+      schemeEntry: $ObjectMetadata.Link<Iso3166FjiSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CompanyName'
+       *   display name: 'CanonicalTargetId'
        */
-      companyName: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -182,12 +193,6 @@ export interface BusinessRegistration extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -200,27 +205,39 @@ export interface BusinessRegistration extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IncorporationType'
+       *   display name: 'OntologyVerificationState'
        */
-      incorporationType: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegistrationDate'
+       *   display name: 'ReceiptId'
        */
-      registrationDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegistrationNumber'
+       *   display name: 'RepositoryAnchorId'
        */
-      registrationNumber: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'RootCid'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,22 +250,28 @@ export interface BusinessRegistration extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.BusinessRegistration';
+    rid: 'ri.Iso3166FjiReceipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const BusinessRegistration = {
+export const Iso3166FjiReceipt = {
   type: 'object',
-  apiName: 'BusinessRegistration',
+  apiName: 'Iso3166FjiReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.BusinessRegistration',
+    rid: 'ri.Iso3166FjiReceipt',
   },
-} satisfies BusinessRegistration & { internalDoNotUseMetadata: { rid: string } } as BusinessRegistration;
+} satisfies Iso3166FjiReceipt & { internalDoNotUseMetadata: { rid: string } } as Iso3166FjiReceipt;
